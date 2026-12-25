@@ -245,57 +245,57 @@ static void motor_process_state(FDCAN_HandleTypeDef *fdcanHandle, const uint32_t
         }
         break;
     }
-    // // ===================== QUERY_MODE_FLAUT_CD_CQ (0x0D) 响应 =====================
-    // case QUERY_MODE_FLAUT_CD_CQ:
-    // {
+    // ===================== QUERY_MODE_FLAUT_CD_CQ (0x0D) 响应 =====================
+    case QUERY_MODE_FLAUT_CD_CQ:
+    {
 
-    //     // --------- 按数据类型分发 (TINT16/TINT32/TFLOAT) ---------
-    //     switch (id_type)
-    //     {
-    //     case TINT16:
-    //     {
-    //         int16_t i_d = 0, i_q = 0;
+        // --------- 按数据类型分发 (TINT16/TINT32/TFLOAT) ---------
+        switch (id_type)
+        {
+        case TINT16:
+        {
+            int16_t i_d = 0, i_q = 0;
 
-    //         my_memcpy((uint8_t *)&i_d, p_data + 3, sizeof(int16_t));
-    //         my_memcpy((uint8_t *)&i_q, p_data + 5, sizeof(int16_t));
+            my_memcpy((uint8_t *)&i_d, p_data + 3, sizeof(int16_t));
+            my_memcpy((uint8_t *)&i_q, p_data + 5, sizeof(int16_t));
 
-    //         p_motor_state[id_index].mode    = (motor_mode_t)p_data[1];
-    //         p_motor_state[id_index].fault   = p_data[2];
-    //         // p_motor_state[id_index].i_d     = cur_int2float(i_d, TINT16);
-    //         // p_motor_state[id_index].i_q     = cur_int2float(i_q, TINT16);
-    //         break;
-    //     }
-    //     case TINT32:
-    //     {
-    //         int32_t i_d = 0, i_q = 0;
+            p_motor_state[id_index].mode    = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].fault   = p_data[2];
+            p_motor_state[id_index].i_d     = cur_int2float(i_d, TINT16);
+            p_motor_state[id_index].i_q     = cur_int2float(i_q, TINT16);
+            break;
+        }
+        case TINT32:
+        {
+            int32_t i_d = 0, i_q = 0;
 
-    //         my_memcpy((uint8_t *)&i_d, p_data + 3, sizeof(int32_t));
-    //         my_memcpy((uint8_t *)&i_q, p_data + 7, sizeof(int32_t));
+            my_memcpy((uint8_t *)&i_d, p_data + 3, sizeof(int32_t));
+            my_memcpy((uint8_t *)&i_q, p_data + 7, sizeof(int32_t));
 
-    //         p_motor_state[id_index].mode    = (motor_mode_t)p_data[1];
-    //         p_motor_state[id_index].fault   = p_data[2];
-    //         // p_motor_state[id_index].i_d     = cur_int2float(i_d, TINT32);
-    //         // p_motor_state[id_index].i_q     = cur_int2float(i_q, TINT32);
-    //         break;
-    //     }
-    //     case TFLOAT:
-    //     {
-    //         float i_d = 0, i_q = 0;
+            p_motor_state[id_index].mode    = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].fault   = p_data[2];
+            p_motor_state[id_index].i_d     = cur_int2float(i_d, TINT32);
+            p_motor_state[id_index].i_q     = cur_int2float(i_q, TINT32);
+            break;
+        }
+        case TFLOAT:
+        {
+            float i_d = 0, i_q = 0;
 
-    //         my_memcpy((uint8_t *)&i_d, p_data + 3, sizeof(float));
-    //         my_memcpy((uint8_t *)&i_q, p_data + 7, sizeof(float));
+            my_memcpy((uint8_t *)&i_d, p_data + 3, sizeof(float));
+            my_memcpy((uint8_t *)&i_q, p_data + 7, sizeof(float));
 
-    //         p_motor_state[id_index].mode    = (motor_mode_t)p_data[1];
-    //         p_motor_state[id_index].fault   = p_data[2];
-    //         // p_motor_state[id_index].i_d     = i_d;
-    //         // p_motor_state[id_index].i_q     = i_q;
-    //         break;
-    //     }
-    //     default:
-    //         break;
-    //     }
-    //     break;
-    // }
+            p_motor_state[id_index].mode    = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].fault   = p_data[2];
+            p_motor_state[id_index].i_d     = i_d;
+            p_motor_state[id_index].i_q     = i_q;
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    }
 
 
     // ===================== QUERY_FLAUT_POS_VEL_TQE (0x0E) 响应 =====================
@@ -345,6 +345,154 @@ static void motor_process_state(FDCAN_HandleTypeDef *fdcanHandle, const uint32_t
             p_motor_state[id_index].position  = conv_from_turns(pos, MOTOR_DATA_TYPE_FLAG);
             p_motor_state[id_index].velocity  = conv_from_turns(vel, MOTOR_DATA_TYPE_FLAG);
             p_motor_state[id_index].torque    = tqe;
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    }
+
+    // ===================== QUERY_FLAUT_VBUS_MOS_TEMP_MOTOR_TEMP (0x0F) 响应 =====================
+    // 返回帧: 查询码(0x0F) | 总线电压 | MOS管温度 | 电机温度 (无模式、无错误码字段)
+    // 字段宽度由 CAN ID 类型位决定: TINT16=2B (总长 7B), TINT32/TFLOAT=4B (总长 13B)
+    case QUERY_FLAUT_VBUS_MOS_TEMP_MOTOR_TEMP:
+    {
+        switch (id_type)
+        {
+        case TINT16:
+        {
+            int16_t vbus_raw = 0, mos_temp_raw = 0, motor_temp_raw = 0;
+
+            if (len < 7U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&vbus_raw,       p_data + 1, sizeof(int16_t));
+            my_memcpy((uint8_t *)&mos_temp_raw,   p_data + 3, sizeof(int16_t));
+            my_memcpy((uint8_t *)&motor_temp_raw, p_data + 5, sizeof(int16_t));
+
+            p_motor_state[id_index].vbus      = vol_int2float(vbus_raw, TINT16);
+            p_motor_state[id_index].mos_temp  = (int8_t)temp_int2float(mos_temp_raw, TINT16);
+            p_motor_state[id_index].temp      = (int8_t)temp_int2float(motor_temp_raw, TINT16);
+            break;
+        }
+        case TINT32:
+        {
+            int32_t vbus_raw = 0, mos_temp_raw = 0, motor_temp_raw = 0;
+
+            if (len < 13U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&vbus_raw,       p_data + 1, sizeof(int32_t));
+            my_memcpy((uint8_t *)&mos_temp_raw,   p_data + 5, sizeof(int32_t));
+            my_memcpy((uint8_t *)&motor_temp_raw, p_data + 9, sizeof(int32_t));
+
+            p_motor_state[id_index].vbus      = vol_int2float(vbus_raw, TINT32);
+            p_motor_state[id_index].mos_temp  = (int8_t)temp_int2float(mos_temp_raw, TINT32);
+            p_motor_state[id_index].temp      = (int8_t)temp_int2float(motor_temp_raw, TINT32);
+            break;
+        }
+        case TFLOAT:
+        {
+            float vbus_raw = 0, mos_temp_raw = 0, motor_temp_raw = 0;
+
+            if (len < 13U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&vbus_raw,       p_data + 1, sizeof(float));
+            my_memcpy((uint8_t *)&mos_temp_raw,   p_data + 5, sizeof(float));
+            my_memcpy((uint8_t *)&motor_temp_raw, p_data + 9, sizeof(float));
+
+            p_motor_state[id_index].vbus      = vbus_raw;
+            p_motor_state[id_index].mos_temp  = (int8_t)temp_int2float(mos_temp_raw, TFLOAT);
+            p_motor_state[id_index].temp      = (int8_t)temp_int2float(motor_temp_raw, TFLOAT);
+            break;
+        }
+        default:
+            break;
+        }
+        break;
+    }
+
+    // ===================== QUERY_MODE_FLAUT_MOS_TEMP_POS_VEL_TQE_BR (0x10) 响应 =====================
+    // 返回帧: 查询码 | 模式 | 错误码 | MOS管温度 | 位置 | 速度 | 力矩 | 抱闸情况
+    case QUERY_MODE_FLAUT_MOS_TEMP_POS_VEL_TQE_BR:
+    {
+        switch (id_type)
+        {
+        case TINT16:
+        {
+            int16_t mos_temp_raw = 0, pos = 0, vel = 0, tqe = 0;
+
+            if (len < 12U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&mos_temp_raw, p_data + 3, sizeof(int16_t));
+            my_memcpy((uint8_t *)&pos,          p_data + 5, sizeof(int16_t));
+            my_memcpy((uint8_t *)&vel,          p_data + 7, sizeof(int16_t));
+            my_memcpy((uint8_t *)&tqe,          p_data + 9, sizeof(int16_t));
+
+            p_motor_state[id_index].mode      = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].fault     = p_data[2];
+            p_motor_state[id_index].mos_temp  = (int8_t)temp_int2float(mos_temp_raw, TINT16);
+            p_motor_state[id_index].position  = conv_from_turns(pos_int2float(pos, TINT16), MOTOR_DATA_TYPE_FLAG);
+            p_motor_state[id_index].velocity  = conv_from_turns(vel_int2float(vel, TINT16), MOTOR_DATA_TYPE_FLAG);
+            p_motor_state[id_index].torque    = tqe_int2float(tqe, TINT16);
+            p_motor_state[id_index].brake     = p_data[11];
+            break;
+        }
+        case TINT32:
+        {
+            int32_t mos_temp_raw = 0, pos = 0, vel = 0, tqe = 0;
+
+            if (len < 20U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&mos_temp_raw, p_data + 3, sizeof(int32_t));
+            my_memcpy((uint8_t *)&pos,          p_data + 7, sizeof(int32_t));
+            my_memcpy((uint8_t *)&vel,          p_data + 11, sizeof(int32_t));
+            my_memcpy((uint8_t *)&tqe,          p_data + 15, sizeof(int32_t));
+
+            p_motor_state[id_index].mode      = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].fault     = p_data[2];
+            p_motor_state[id_index].mos_temp  = (int8_t)temp_int2float(mos_temp_raw, TINT32);
+            p_motor_state[id_index].position  = conv_from_turns(pos_int2float(pos, TINT32), MOTOR_DATA_TYPE_FLAG);
+            p_motor_state[id_index].velocity  = conv_from_turns(vel_int2float(vel, TINT32), MOTOR_DATA_TYPE_FLAG);
+            p_motor_state[id_index].torque    = tqe_int2float(tqe, TINT32);
+            p_motor_state[id_index].brake     = p_data[19];
+            break;
+        }
+        case TFLOAT:
+        {
+            float mos_temp_raw = 0, pos = 0, vel = 0, tqe = 0;
+
+            if (len < 20U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&mos_temp_raw, p_data + 3, sizeof(float));
+            my_memcpy((uint8_t *)&pos,          p_data + 7, sizeof(float));
+            my_memcpy((uint8_t *)&vel,          p_data + 11, sizeof(float));
+            my_memcpy((uint8_t *)&tqe,          p_data + 15, sizeof(float));
+
+            p_motor_state[id_index].mode      = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].fault     = p_data[2];
+            p_motor_state[id_index].mos_temp  = (int8_t)temp_int2float(mos_temp_raw, TFLOAT);
+            p_motor_state[id_index].position  = conv_from_turns(pos, MOTOR_DATA_TYPE_FLAG);
+            p_motor_state[id_index].velocity  = conv_from_turns(vel, MOTOR_DATA_TYPE_FLAG);
+            p_motor_state[id_index].torque    = tqe;
+            p_motor_state[id_index].brake     = p_data[19];
             break;
         }
         default:

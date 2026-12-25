@@ -43,7 +43,9 @@ typedef enum __packed  // 电机查询码
     QUERY_MODE_FLAUT_POS_VEL_TQE           = 0x0B,  // 模式、错误码、位置、速度、力矩 (查询指令 0x0B)
     QUERY_MODE_FLAUT_TEMP_POS_VEL_TQE      = 0x0C,  // 模式、错误码、温度、位置、速度、力矩（查询指令 0x0C）
     QUERY_FLAUT_POS_VEL_TQE                = 0x0E,  // 错误码、位置、速度、力矩（查询指令 0x0E）
-    //  QUERY_MODE_FLAUT_CD_CQ                 = 0x0D,  // 模式、错误码、D轴、Q轴（查询指令 0x0D）
+    QUERY_MODE_FLAUT_CD_CQ                 = 0x0D,  // 模式、错误码、D轴、Q轴（查询指令 0x0D）
+    QUERY_FLAUT_VBUS_MOS_TEMP_MOTOR_TEMP   = 0x0F,  // 错误码、总线电压、MOS管温度、电机温度（查询指令 0x0F）
+    QUERY_MODE_FLAUT_MOS_TEMP_POS_VEL_TQE_BR = 0x10,  // 模式、错误码、MOS管温度、位置、速度、力矩、抱闸情况（查询指令 0x10）
 
 } motor_query_t;
 
@@ -72,14 +74,17 @@ typedef struct
     float position;         // 位置
     float velocity;         // 速度
     float torque;           // 力矩
+    float vbus;             // 总线电压（单位：V）
     int8_t  temp;           // 温度（单位：摄氏度，分辨率：1度）
+    int8_t  mos_temp;       // MOS管温度（单位：摄氏度）
+    uint8_t brake;          // 抱闸情况：0-关闭抱闸，1-开启抱闸
     uint8_t ack;            // 应答，用于电机设置相关的应答
     version_s version;      // 电机固件版本号
     version_s hw_version;   // 电机硬件版本号
 
     char model[25];         // 电机型号 (如 "5036_02")
-    // float i_d;           // d轴电流
-    // float i_q;           // q轴电流
+    float i_d;           // d轴电流
+    float i_q;           // q轴电流
 } motor_state_s, *p_motor_state_s;  // 这个结构体会定义成结构体数组，其中数组下标 +1 即为电机 ID
 
 
