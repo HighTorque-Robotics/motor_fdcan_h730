@@ -46,6 +46,7 @@ typedef enum __packed  // 电机查询码
     QUERY_MODE_FLAUT_CD_CQ                 = 0x0D,  // 模式、错误码、D轴、Q轴（查询指令 0x0D）
     QUERY_FLAUT_VBUS_MOS_TEMP_MOTOR_TEMP   = 0x0F,  // 错误码、总线电压、MOS管温度、电机温度（查询指令 0x0F）
     QUERY_MODE_FLAUT_MOS_TEMP_POS_VEL_TQE_BR = 0x10,  // 模式、错误码、MOS管温度、位置、速度、力矩、抱闸情况（查询指令 0x10）
+    QUERY_MODE_BR_TMOS_VBUS_CQ             = 0x11,  // 模式、抱闸、MOS管温度、总线电压、Q轴电流（查询指令 0x11）
 
 } motor_query_t;
 

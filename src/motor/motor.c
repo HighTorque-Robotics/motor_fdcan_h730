@@ -500,6 +500,33 @@ static void motor_process_state(FDCAN_HandleTypeDef *fdcanHandle, const uint32_t
         }
         break;
     }
+
+    // ===================== QUERY_MODE_BR_TMOS_VBUS_CQ (0x11) 响应 =====================
+    // 返回帧(TINT16): 查询码(0x11) | 模式 | 抱闸 | MOS管温度(int8, ×2) | 总线电压(int16, ×10) | Q轴电流(int16, ×10)
+    // 固件仅 TINT16 组包, 其它类型不处理
+    case QUERY_MODE_BR_TMOS_VBUS_CQ:
+    {
+        if (id_type == TINT16)
+        {
+            int16_t vbus_raw = 0, iq_raw = 0;
+
+            if (len < 8U)
+            {
+                break;
+            }
+
+            my_memcpy((uint8_t *)&vbus_raw, p_data + 4, sizeof(int16_t));
+            my_memcpy((uint8_t *)&iq_raw,   p_data + 6, sizeof(int16_t));
+
+            p_motor_state[id_index].mode     = (motor_mode_t)p_data[1];
+            p_motor_state[id_index].brake    = p_data[2];
+            p_motor_state[id_index].mos_temp = (int8_t)((int8_t)p_data[3] / 2);
+            p_motor_state[id_index].vbus     = vol_int2float(vbus_raw, TINT16);
+            p_motor_state[id_index].i_q      = cur_int2float(iq_raw, TINT16);
+        }
+        break;
+    }
+
     // ===================== 电机固件版本 (0x04) =====================
     // 返回帧: 04 | patch | minor | major (各1字节)
     case QUERY_FW_VERSION:

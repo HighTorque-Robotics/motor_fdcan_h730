@@ -240,7 +240,7 @@ void motor_many_rezero(port_t portx, const uint8_t id, const uint8_t enable)
 
 
 /**
- * @brief 一拖多 抱闸开关模式 (CAN ID 0x18089，查询码 0x0B)
+ * @brief 一拖多 抱闸开关模式 (CAN ID 0x18089,电机版本需大于0.9.0且抱闸电机使用)
  * @param portx can通道（需要在 motor.c 中修改 port_maping 结构体数组进行映射）
  * @param id 电机 ID
  * @param enable 0-关闭抱闸, 1-开启抱闸
