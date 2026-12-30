@@ -239,6 +239,31 @@ void motor_many_rezero(port_t portx, const uint8_t id, const uint8_t enable)
 }
 
 
+/**
+ * @brief 一拖多 抱闸开关模式 (CAN ID 0x18089,电机版本需大于0.9.0且抱闸电机使用)
+ * @param portx can通道（需要在 motor.c 中修改 port_maping 结构体数组进行映射）
+ * @param id 电机 ID
+ * @param enable 0-关闭抱闸, 1-开启抱闸
+ * @note 设置后调用 motor_many_send(portx, QUERY_MODE_FLAUT_POS_VEL_TQE) 发送
+ */
+void motor_many_brake_switch(port_t portx, const uint8_t id, const uint8_t enable)
+{
+    p_many_data_s p_many_data = motor_get_many_pointer(portx);
+    const uint16_t index = id - 1;
+
+    if (p_many_data->mode != MANY_MODE_BRAKE_SWITCH)
+    {
+        p_many_data->mode = MANY_MODE_BRAKE_SWITCH;
+        for (int i = 0; i < MANY_MOTOR_SIZE; i++)
+        {
+            p_many_data->brake_switch[i] = 0;
+        }
+    }
+
+    p_many_data->brake_switch[index] = enable;
+}
+
+
 
 
 
@@ -405,6 +430,7 @@ static uint8_t get_mode_data_len(uint8_t mode)
     case MANY_MODE_BRAKE:
     case MANY_MODE_RESET:
     case MANY_MODE_REZERO:
+    case MANY_MODE_BRAKE_SWITCH:
         return 1;
     case MANY_MODE_VEL_ACC:
         return 4;
